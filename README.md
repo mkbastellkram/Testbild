@@ -1,13 +1,23 @@
-# PRX Safe-Area Testbild ohne Bottom Navigation
+# PRX Safe-Area Scroll-Test
 
-Minimaltest ohne Leaflet, ohne Service Worker, ohne App-Logik und ohne Bottom Navbar.
+Minimaltest als normale scrollbare Safari-Webseite.
+
+## Unterschied zu den vorherigen Tests
+
+- Kein `position: fixed` auf dem App-Root
+- Kein `overflow:hidden` auf body
+- Dokument ist absichtlich höher als der Viewport
+- Bottom-Nav ist fixed, aber die Seite bleibt scrollbar
+- Kein Leaflet
+- Kein Service Worker
 
 ## Zweck
 
-Prüfen, ob die Bottom-Navigation den unteren Rand scheinbar blockiert oder ob iOS selbst den Web-Viewport oberhalb des schwarzen Bereichs beendet.
+Prüfen, ob Safari bei normalem Dokumentfluss mehr Displayfläche freigibt als bei einer starren Fullscreen-App.
 
 ## Kontrolle
 
-- Blauer Rand unten = Ende des verfügbaren Web-Viewports.
-- Wenn unter dem blauen Rand wieder schwarzer Bereich bleibt, ist dieser Bereich außerhalb des Web-Viewports.
-- Wenn das Testbild jetzt bis ganz unten läuft, war die Bottom-Navbar der Störfaktor.
+- Seite scrollen.
+- Adress-/Toolbar-Verhalten beobachten.
+- Blauer Rand zeigt das sichtbare Viewport-Ende.
+- Prüfen, ob die Bottom-Nav tiefer sitzt oder ob weiterhin ein schwarzer Bereich bleibt.

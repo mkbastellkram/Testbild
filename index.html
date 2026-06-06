@@ -7,36 +7,42 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>PRX Safe-Area Testbild ohne Nav</title>
+<title>PRX Safe-Area Scroll-Test</title>
 <style>
 *{box-sizing:border-box}
-html,body{
+html{
   margin:0;
   padding:0;
   width:100%;
-  height:100%;
-  min-height:100dvh;
-  overflow:hidden;
+  min-height:100%;
+  background:#000;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  padding:0;
+  width:100%;
+  min-height:100%;
   background:#000;
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;
+  overflow-x:hidden;
+  overflow-y:auto;
 }
-html{height:-webkit-fill-available}
-body{min-height:-webkit-fill-available}
 
-#app{
-  position:fixed;
-  inset:0;
-  width:100vw;
-  height:100dvh;
-  min-height:100dvh;
-  overflow:hidden;
+/* Wichtig: KEIN position:fixed Root, KEIN overflow:hidden */
+.page{
+  position:relative;
+  width:100%;
+  min-height:calc(100dvh + 160px);
+  padding:0 0 calc(120px + env(safe-area-inset-bottom));
   background:#000;
 }
 
-/* Vollflächiges TV-Testbild bis an jeden verfügbaren Rand */
+/* TV-Testbild als normaler Dokumentinhalt, absichtlich höher als Viewport */
 .testbild{
-  position:absolute;
-  inset:0;
+  position:relative;
+  width:100%;
+  min-height:calc(100dvh + 160px);
   background:
     linear-gradient(90deg,
       #ffffff 0 14.285%,
@@ -48,10 +54,10 @@ body{min-height:-webkit-fill-available}
       #0000ff 85.71% 100%);
 }
 
-/* Messränder: müssen direkt am verfügbaren Viewport-Rand liegen */
+/* Ränder als fixed Messmarken im sichtbaren Safari-Viewport */
 .edge{
-  position:absolute;
-  z-index:20;
+  position:fixed;
+  z-index:50;
   pointer-events:none;
 }
 .edge.top{top:0;left:0;right:0;height:10px;background:#ff3b30}
@@ -59,10 +65,10 @@ body{min-height:-webkit-fill-available}
 .edge.bottom{bottom:0;left:0;right:0;height:10px;background:#007aff}
 .edge.left{top:0;left:0;bottom:0;width:10px;background:#ffcc00}
 
-/* Safe-Area-Rahmen */
+/* Safe-Area-Rahmen im sichtbaren Viewport */
 .safe{
-  position:absolute;
-  z-index:18;
+  position:fixed;
+  z-index:45;
   pointer-events:none;
   top:env(safe-area-inset-top);
   right:env(safe-area-inset-right);
@@ -72,15 +78,15 @@ body{min-height:-webkit-fill-available}
   outline:2px dashed rgba(255,255,255,.85);
 }
 
-/* Raster und Kreuz */
+/* Raster im Dokumentinhalt */
 .grid{
   position:absolute;
   inset:0;
   z-index:5;
   pointer-events:none;
   background:
-    linear-gradient(rgba(0,0,0,.22) 1px, transparent 1px) 0 0/10vw 10vh,
-    linear-gradient(90deg, rgba(0,0,0,.22) 1px, transparent 1px) 0 0/10vw 10vh;
+    linear-gradient(rgba(0,0,0,.24) 1px, transparent 1px) 0 0/10vw 10vh,
+    linear-gradient(90deg, rgba(0,0,0,.24) 1px, transparent 1px) 0 0/10vw 10vh;
 }
 .cross{
   position:absolute;
@@ -104,45 +110,16 @@ body{min-height:-webkit-fill-available}
   position:absolute;
   left:0;
   right:0;
-  top:50%;
+  top:50vh;
   height:2px;
   margin-top:-1px;
   background:white;
 }
 
-/* Boden-Marker ohne Navbar */
-.bottom-zone{
-  position:absolute;
-  z-index:12;
-  left:0;
-  right:0;
-  bottom:0;
-  height:env(safe-area-inset-bottom);
-  background:rgba(0,0,0,.38);
-  border-top:4px solid rgba(255,255,255,.85);
-  pointer-events:none;
-}
-.bottom-label{
-  position:absolute;
-  z-index:25;
-  left:50%;
-  bottom:calc(12px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);
-  max-width:90vw;
-  padding:7px 10px;
-  border-radius:999px;
-  background:rgba(0,0,0,.78);
-  color:white;
-  font-size:12px;
-  font-weight:800;
-  text-align:center;
-  pointer-events:none;
-}
-
-/* Messwerte */
+/* HUD fixed wie bei normaler Webseite */
 .hud{
-  position:absolute;
-  z-index:30;
+  position:fixed;
+  z-index:70;
   top:calc(12px + env(safe-area-inset-top));
   left:calc(12px + env(safe-area-inset-left));
   right:calc(12px + env(safe-area-inset-right));
@@ -164,54 +141,129 @@ body{min-height:-webkit-fill-available}
 }
 .hud-card b{color:#00ff99}
 
-@supports not (height:100dvh){
-  #app,html,body{height:100%;min-height:-webkit-fill-available}
+/* Fixed Bottom-Nav, aber Dokument bleibt scrollbar */
+.bottom-nav{
+  position:fixed;
+  z-index:60;
+  left:0;
+  right:0;
+  bottom:0;
+  height:calc(64px + env(safe-area-inset-bottom));
+  padding:8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  background:rgba(6,31,27,.88);
+  border-top:2px solid rgba(255,255,255,.28);
+  backdrop-filter:blur(18px);
+}
+.nav-item{
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:18px;
+  color:#fff;
+  background:rgba(255,255,255,.08);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  font-weight:800;
+  font-size:11px;
+}
+.nav-item.active{
+  background:rgba(66,211,156,.34);
+  box-shadow:inset 0 0 0 1px rgba(66,211,156,.5);
+}
+.icon{
+  width:22px;height:22px;border:2px solid currentColor;border-radius:6px;display:block;
+}
+.nav-item:nth-child(2) .icon{border-radius:0;border-left:0;border-right:0}
+.nav-item:nth-child(3) .icon{border-radius:50%}
+.nav-item:nth-child(4) .icon{border-radius:4px;box-shadow:8px 0 0 -5px currentColor,-8px 0 0 -5px currentColor}
+
+.scroll-marker{
+  position:absolute;
+  left:50%;
+  bottom:calc(135px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  z-index:20;
+  width:min(88vw,360px);
+  padding:10px 12px;
+  border-radius:18px;
+  background:rgba(0,0,0,.78);
+  color:#fff;
+  text-align:center;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.25;
+}
+
+/* extra Dokumentfuß: Wenn Safari normal scrollt, sollte man bis hier scrollen können */
+.doc-end{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:80px;
+  background:repeating-linear-gradient(45deg,#000 0 10px,#fff 10px 20px);
+  z-index:8;
 }
 </style>
 </head>
 <body>
-<div id="app">
-  <div class="testbild"></div>
-  <div class="grid"></div>
-  <div class="cross"></div>
-  <div class="safe"></div>
-  <div class="bottom-zone"></div>
-
-  <div class="edge top"></div>
-  <div class="edge right"></div>
-  <div class="edge bottom"></div>
-  <div class="edge left"></div>
-
-  <div class="hud">
-    <div class="hud-card">
-      <b>PRX Safe-Area Testbild ohne Nav</b><br>
-      Keine Bottom-Navbar · kein Leaflet · kein Service Worker
+<div class="page" id="page">
+  <div class="testbild">
+    <div class="grid"></div>
+    <div class="cross"></div>
+    <div class="doc-end"></div>
+    <div class="scroll-marker">
+      Scroll-Test: Diese Seite ist absichtlich höher als der Viewport.<br>
+      Wenn Safari mehr Raum freigibt, sollten die Leisten dynamisch reagieren.
     </div>
-    <div class="hud-card" id="metrics">Messwerte werden geladen…</div>
   </div>
-
-  <div class="bottom-label">blauer Rand = verfügbares Viewport-Ende · keine Navbar</div>
 </div>
+
+<div class="safe"></div>
+<div class="edge top"></div>
+<div class="edge right"></div>
+<div class="edge bottom"></div>
+<div class="edge left"></div>
+
+<div class="hud">
+  <div class="hud-card">
+    <b>PRX Safe-Area Scroll-Test</b><br>
+    Normale scrollbare Webseite · kein fixed App-Root · kein Leaflet
+  </div>
+  <div class="hud-card" id="metrics">Messwerte werden geladen…</div>
+</div>
+
+<nav class="bottom-nav" aria-label="Test Bottom Navigation">
+  <div class="nav-item active"><span class="icon"></span><span>Karte</span></div>
+  <div class="nav-item"><span class="icon"></span><span>Journal</span></div>
+  <div class="nav-item"><span class="icon"></span><span>Reise</span></div>
+  <div class="nav-item"><span class="icon"></span><span>Dashboard</span></div>
+</nav>
 
 <script>
 (function(){
   function updateMetrics(){
     const vv = window.visualViewport;
-    const app = document.getElementById('app').getBoundingClientRect();
-    const safe = document.querySelector('.safe').getBoundingClientRect();
-    const bottomZone = document.querySelector('.bottom-zone').getBoundingClientRect();
+    const page = document.getElementById('page').getBoundingClientRect();
+    const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
     const msg = [
       'inner: ' + window.innerWidth + ' × ' + window.innerHeight,
       'visualViewport: ' + (vv ? Math.round(vv.width)+' × '+Math.round(vv.height)+' / offsetTop '+Math.round(vv.offsetTop) : 'nicht verfügbar'),
-      'app: top ' + Math.round(app.top) + ' bottom ' + Math.round(app.bottom) + ' h ' + Math.round(app.height),
-      'safe-frame: top ' + Math.round(safe.top) + ' bottom ' + Math.round(safe.bottom) + ' h ' + Math.round(safe.height),
-      'safe-bottom-zone h: ' + Math.round(bottomZone.height),
-      'Kontrolle: Der blaue Rand muss exakt dort liegen, wo iOS den Web-Viewport beendet.'
+      'scrollY: ' + Math.round(window.scrollY),
+      'documentElement.scrollHeight: ' + document.documentElement.scrollHeight,
+      'page: top ' + Math.round(page.top) + ' bottom ' + Math.round(page.bottom) + ' h ' + Math.round(page.height),
+      'nav: top ' + Math.round(nav.top) + ' bottom ' + Math.round(nav.bottom) + ' h ' + Math.round(nav.height),
+      'Test: Scrollen / Adressleiste wegschieben / Bottom prüfen.'
     ].join('<br>');
     document.getElementById('metrics').innerHTML = msg;
   }
   updateMetrics();
   window.addEventListener('resize', updateMetrics);
+  window.addEventListener('scroll', updateMetrics, {passive:true});
   window.addEventListener('orientationchange', function(){ setTimeout(updateMetrics, 250); });
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize', updateMetrics);
