@@ -1,23 +1,16 @@
-# PRX Safe-Area Scroll-Test
+# PRX Scroll Journal Dock Prototype
 
-Minimaltest als normale scrollbare Safari-Webseite.
+Minimaler Geory-artiger UX-Test:
 
-## Unterschied zu den vorherigen Tests
+- scrollbare Journal-Testkacheln
+- simulierte Karte als Hintergrund
+- transparentes Floating Bottom Dock
+- Dock parkt beim Scrollen links ein
+- Dock kehrt nach Scroll-Ende zurück
+- kein Leaflet
+- kein Service Worker
+- keine PR-Explorer-Logik
 
-- Kein `position: fixed` auf dem App-Root
-- Kein `overflow:hidden` auf body
-- Dokument ist absichtlich höher als der Viewport
-- Bottom-Nav ist fixed, aber die Seite bleibt scrollbar
-- Kein Leaflet
-- Kein Service Worker
+## Testziel
 
-## Zweck
-
-Prüfen, ob Safari bei normalem Dokumentfluss mehr Displayfläche freigibt als bei einer starren Fullscreen-App.
-
-## Kontrolle
-
-- Seite scrollen.
-- Adress-/Toolbar-Verhalten beobachten.
-- Blauer Rand zeigt das sichtbare Viewport-Ende.
-- Prüfen, ob die Bottom-Nav tiefer sitzt oder ob weiterhin ein schwarzer Bereich bleibt.
+Prüfen, ob ein scrollbasiertes Journal-Startmodell auf iOS mehr nutzbaren Displayraum liefert und sich natürlicher anfühlt als die bisherige starre Fullscreen-App.
