@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>PRX Safe-Area Testbild</title>
+<title>PRX Safe-Area Testbild ohne Nav</title>
 <style>
 *{box-sizing:border-box}
 html,body{
@@ -23,15 +23,6 @@ html,body{
 html{height:-webkit-fill-available}
 body{min-height:-webkit-fill-available}
 
-:root{
-  --nav-base:64px;
-  --safe-top:env(safe-area-inset-top);
-  --safe-bottom:env(safe-area-inset-bottom);
-  --safe-left:env(safe-area-inset-left);
-  --safe-right:env(safe-area-inset-right);
-}
-
-/* Full viewport test canvas */
 #app{
   position:fixed;
   inset:0;
@@ -42,11 +33,10 @@ body{min-height:-webkit-fill-available}
   background:#000;
 }
 
-/* TV test image */
+/* Vollflächiges TV-Testbild bis an jeden verfügbaren Rand */
 .testbild{
   position:absolute;
   inset:0;
-  overflow:hidden;
   background:
     linear-gradient(90deg,
       #ffffff 0 14.285%,
@@ -58,181 +48,125 @@ body{min-height:-webkit-fill-available}
       #0000ff 85.71% 100%);
 }
 
-/* Dark bottom contrast band behind nav visibility */
-.testbild::before{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  bottom:0;
-  height:calc(var(--nav-base) + env(safe-area-inset-bottom));
-  background:rgba(0,0,0,.42);
-  z-index:2;
-}
-
-/* center calibration */
-.cross{
-  position:absolute;
-  inset:0;
-  z-index:3;
-  pointer-events:none;
-}
-.cross::before{
-  content:"";
-  position:absolute;
-  left:50%;
-  top:0;
-  bottom:0;
-  width:2px;
-  margin-left:-1px;
-  background:rgba(255,255,255,.75);
-  mix-blend-mode:difference;
-}
-.cross::after{
-  content:"";
-  position:absolute;
-  top:50%;
-  left:0;
-  right:0;
-  height:2px;
-  margin-top:-1px;
-  background:rgba(255,255,255,.75);
-  mix-blend-mode:difference;
-}
-
-/* Edge rulers: must touch all four physical viewport edges */
+/* Messränder: müssen direkt am verfügbaren Viewport-Rand liegen */
 .edge{
   position:absolute;
-  z-index:10;
+  z-index:20;
   pointer-events:none;
 }
-.edge.top{top:0;left:0;right:0;height:6px;background:#ff3b30}
-.edge.right{top:0;right:0;bottom:0;width:6px;background:#34c759}
-.edge.bottom{bottom:0;left:0;right:0;height:6px;background:#007aff}
-.edge.left{top:0;left:0;bottom:0;width:6px;background:#ffcc00}
+.edge.top{top:0;left:0;right:0;height:10px;background:#ff3b30}
+.edge.right{top:0;right:0;bottom:0;width:10px;background:#34c759}
+.edge.bottom{bottom:0;left:0;right:0;height:10px;background:#007aff}
+.edge.left{top:0;left:0;bottom:0;width:10px;background:#ffcc00}
 
-/* safe-area visualization */
+/* Safe-Area-Rahmen */
 .safe{
   position:absolute;
-  z-index:9;
+  z-index:18;
   pointer-events:none;
-  border:2px dashed rgba(0,0,0,.65);
-  outline:2px dashed rgba(255,255,255,.75);
   top:env(safe-area-inset-top);
   right:env(safe-area-inset-right);
   bottom:env(safe-area-inset-bottom);
   left:env(safe-area-inset-left);
+  border:3px dashed rgba(0,0,0,.75);
+  outline:2px dashed rgba(255,255,255,.85);
 }
 
-/* measurement labels */
+/* Raster und Kreuz */
+.grid{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  pointer-events:none;
+  background:
+    linear-gradient(rgba(0,0,0,.22) 1px, transparent 1px) 0 0/10vw 10vh,
+    linear-gradient(90deg, rgba(0,0,0,.22) 1px, transparent 1px) 0 0/10vw 10vh;
+}
+.cross{
+  position:absolute;
+  inset:0;
+  z-index:6;
+  pointer-events:none;
+  mix-blend-mode:difference;
+}
+.cross::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:50%;
+  width:2px;
+  margin-left:-1px;
+  background:white;
+}
+.cross::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  height:2px;
+  margin-top:-1px;
+  background:white;
+}
+
+/* Boden-Marker ohne Navbar */
+.bottom-zone{
+  position:absolute;
+  z-index:12;
+  left:0;
+  right:0;
+  bottom:0;
+  height:env(safe-area-inset-bottom);
+  background:rgba(0,0,0,.38);
+  border-top:4px solid rgba(255,255,255,.85);
+  pointer-events:none;
+}
+.bottom-label{
+  position:absolute;
+  z-index:25;
+  left:50%;
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  max-width:90vw;
+  padding:7px 10px;
+  border-radius:999px;
+  background:rgba(0,0,0,.78);
+  color:white;
+  font-size:12px;
+  font-weight:800;
+  text-align:center;
+  pointer-events:none;
+}
+
+/* Messwerte */
 .hud{
   position:absolute;
-  z-index:40;
-  top:calc(10px + env(safe-area-inset-top));
-  left:calc(10px + env(safe-area-inset-left));
-  right:calc(10px + env(safe-area-inset-right));
+  z-index:30;
+  top:calc(12px + env(safe-area-inset-top));
+  left:calc(12px + env(safe-area-inset-left));
+  right:calc(12px + env(safe-area-inset-right));
   display:grid;
-  gap:6px;
+  gap:8px;
   pointer-events:none;
 }
 .hud-card{
   width:max-content;
   max-width:100%;
-  padding:8px 10px;
-  border-radius:14px;
-  background:rgba(0,0,0,.78);
-  color:#fff;
+  padding:9px 11px;
+  border-radius:15px;
+  background:rgba(0,0,0,.76);
+  color:white;
   font-size:12px;
-  line-height:1.25;
+  line-height:1.28;
   box-shadow:0 10px 30px rgba(0,0,0,.35);
   backdrop-filter:blur(12px);
 }
 .hud-card b{color:#00ff99}
 
-/* bottom navbar under test */
-.bottom-nav{
-  position:absolute;
-  z-index:30;
-  left:0;
-  right:0;
-  bottom:0;
-  height:calc(var(--nav-base) + env(safe-area-inset-bottom));
-  padding:8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:8px;
-  background:rgba(6,31,27,.88);
-  border-top:2px solid rgba(255,255,255,.28);
-  backdrop-filter:blur(18px);
-}
-.nav-item{
-  border:1px solid rgba(255,255,255,.24);
-  border-radius:18px;
-  color:#fff;
-  background:rgba(255,255,255,.08);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:2px;
-  font-weight:800;
-  font-size:11px;
-}
-.nav-item.active{
-  background:rgba(66,211,156,.34);
-  box-shadow:inset 0 0 0 1px rgba(66,211,156,.5);
-}
-.icon{
-  width:22px;height:22px;border:2px solid currentColor;border-radius:6px;display:block;
-}
-.nav-item:nth-child(2) .icon{border-radius:0;border-left:0;border-right:0}
-.nav-item:nth-child(3) .icon{border-radius:50%}
-.nav-item:nth-child(4) .icon{border-radius:4px;box-shadow:8px 0 0 -5px currentColor,-8px 0 0 -5px currentColor}
-
-/* bottom measuring strip above nav */
-.nav-top-line{
-  position:absolute;
-  z-index:31;
-  left:0;
-  right:0;
-  bottom:calc(var(--nav-base) + env(safe-area-inset-bottom));
-  height:4px;
-  background:#ff3b30;
-  box-shadow:0 0 0 2px rgba(255,255,255,.8);
-  pointer-events:none;
-}
-.bottom-physical-label{
-  position:absolute;
-  z-index:41;
-  bottom:calc(8px + env(safe-area-inset-bottom));
-  left:50%;
-  transform:translateX(-50%);
-  color:white;
-  background:rgba(0,0,0,.75);
-  border:1px solid rgba(255,255,255,.35);
-  border-radius:999px;
-  padding:5px 9px;
-  font-size:11px;
-  pointer-events:none;
-}
-
-/* optional grid */
-.grid{
-  position:absolute;
-  inset:0;
-  z-index:4;
-  pointer-events:none;
-  background:
-    linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px) 0 0/10vw 10vh,
-    linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px) 0 0/10vw 10vh;
-  mix-blend-mode:difference;
-  opacity:.65;
-}
-
 @supports not (height:100dvh){
   #app,html,body{height:100%;min-height:-webkit-fill-available}
 }
-
 </style>
 </head>
 <body>
@@ -241,6 +175,7 @@ body{min-height:-webkit-fill-available}
   <div class="grid"></div>
   <div class="cross"></div>
   <div class="safe"></div>
+  <div class="bottom-zone"></div>
 
   <div class="edge top"></div>
   <div class="edge right"></div>
@@ -249,20 +184,13 @@ body{min-height:-webkit-fill-available}
 
   <div class="hud">
     <div class="hud-card">
-      <b>PRX Safe-Area Testbild</b><br>
-      Keine Leaflet-Karte · kein Service Worker · keine Layer
+      <b>PRX Safe-Area Testbild ohne Nav</b><br>
+      Keine Bottom-Navbar · kein Leaflet · kein Service Worker
     </div>
     <div class="hud-card" id="metrics">Messwerte werden geladen…</div>
   </div>
 
-  <div class="nav-top-line"></div>
-  <nav class="bottom-nav" aria-label="Test Bottom Navigation">
-    <div class="nav-item active"><span class="icon"></span><span>Karte</span></div>
-    <div class="nav-item"><span class="icon"></span><span>Journal</span></div>
-    <div class="nav-item"><span class="icon"></span><span>Reise</span></div>
-    <div class="nav-item"><span class="icon"></span><span>Dashboard</span></div>
-  </nav>
-  <div class="bottom-physical-label">blau = physischer Viewport-Boden</div>
+  <div class="bottom-label">blauer Rand = verfügbares Viewport-Ende · keine Navbar</div>
 </div>
 
 <script>
@@ -270,15 +198,15 @@ body{min-height:-webkit-fill-available}
   function updateMetrics(){
     const vv = window.visualViewport;
     const app = document.getElementById('app').getBoundingClientRect();
-    const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
-    const css = getComputedStyle(document.documentElement);
+    const safe = document.querySelector('.safe').getBoundingClientRect();
+    const bottomZone = document.querySelector('.bottom-zone').getBoundingClientRect();
     const msg = [
       'inner: ' + window.innerWidth + ' × ' + window.innerHeight,
       'visualViewport: ' + (vv ? Math.round(vv.width)+' × '+Math.round(vv.height)+' / offsetTop '+Math.round(vv.offsetTop) : 'nicht verfügbar'),
       'app: top ' + Math.round(app.top) + ' bottom ' + Math.round(app.bottom) + ' h ' + Math.round(app.height),
-      'nav: top ' + Math.round(nav.top) + ' bottom ' + Math.round(nav.bottom) + ' h ' + Math.round(nav.height),
-      'safe env sichtbar über gestrichelten Rahmen',
-      'Kontrolle: blau muss ganz unten liegen; Nav muss den Home-Indikator respektieren.'
+      'safe-frame: top ' + Math.round(safe.top) + ' bottom ' + Math.round(safe.bottom) + ' h ' + Math.round(safe.height),
+      'safe-bottom-zone h: ' + Math.round(bottomZone.height),
+      'Kontrolle: Der blaue Rand muss exakt dort liegen, wo iOS den Web-Viewport beendet.'
     ].join('<br>');
     document.getElementById('metrics').innerHTML = msg;
   }

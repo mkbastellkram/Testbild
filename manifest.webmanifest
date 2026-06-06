@@ -1,6 +1,6 @@
 {
-  "name": "PRX Safe-Area Testbild",
-  "short_name": "PRX Test",
+  "name": "PRX Safe-Area Test ohne Nav",
+  "short_name": "PRX NoNav",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
